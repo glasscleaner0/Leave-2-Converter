@@ -1,10 +1,10 @@
-# Leave 2 Converter Vanilla v0.5 Public Beta
+# Leave 2 Converter Vanilla v0.5.1 Public Beta
 
 Convert Left 4 Dead 2 PC addons for Xbox 360 and prepare an extracted game with Leave 2 Loader.
 
 ## Launch
 
-**Windows portable:** extract the entire ZIP into a writable folder, then open **Leave 2 Converter Vanilla.exe**. Keep `_internal`, `assets` and `tools` beside it. No Python installation is needed.
+**Windows portable:** extract the entire Windows-x64 ZIP into a writable folder and run **Leave 2 Converter Vanilla.exe**. Keep `_internal`, `assets` and `tools` beside it. No Python installation is needed.
 
 **Source release:** install Python 3.10 or newer with Tkinter, extract the entire ZIP, then open **Start-Converter.cmd** or run `python gui.py`. The source application needs no pip packages.
 
@@ -57,4 +57,14 @@ Provide version, addon ID/name, report.json, relevant logs, options, launched ga
 
 ## Licenses
 
-Original Python source: **GNU GPL version 3**, matching the project's chosen license; see LICENSE and NOTICE.md. x360-convert remains **0BSD** with its own source/notices. Windows runtime notices are included. MakeGameData/SDK DLLs, FFmpeg, game installations, DLC packages, Workshop addons and personal settings are not bundled. Loader game patch data is described separately in NOTICE.md; GPL does not relicense third-party game material.
+Original Python source: **GNU GPL version 3**, matching the project's chosen license; see LICENSE and NOTICE.md. x360-convert remains **0BSD** with its own source/notices. Windows runtime notices are included. MakeGameData/SDK DLLs, FFmpeg, game installations, DLC packages, Workshop addons and personal settings are not bundled. Loader-only patch recipes and included tools are described separately in NOTICE.md; GPL does not relicense third-party game material.
+
+## Verified external title update
+
+No official title-update package, extracted update member, updated game module or original-to-updated executable delta is included. Loader Patch obtains the supported update from Xbox Unity, verifies its size and SHA-256, extracts it locally and applies its executable patches to your original game files. Loader-only changes are then applied and the resulting files verified before installation.
+
+Patch Me Up!! automatically downloads the supported update from Xbox Unity when no verified cache exists. The **I have the title update** link opens a file picker to import your original package instead. Imports must pass the same exact size, identity and SHA-256 checks; an invalid import does not replace a valid saved update. A verified cache is reused offline. Compatibility checks, startup and rollback do not download anything. Only the pinned supported game/update revision is accepted.
+
+Use a fresh supported `.360.zip` game layout. Older Loader installations produced by a different executable-patching backend may be refused because their whole-file hashes differ. The downloaded-update pipeline passed private integration and clean-restore checks, and the user-tested Sour installation matched all 27 expected output hashes. These file checks do not certify every console, campaign or addon.
+
+When an ISO output name does not end in `.iso`, the app offers to append it. Declining displays a compatibility warning with Proceed Anyway or Cancel. Existing case-insensitive `.iso` suffixes are preserved.
