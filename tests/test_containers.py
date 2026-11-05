@@ -14,6 +14,17 @@ class Containers(unittest.TestCase):
         self.root=Path(self.temp.name);self.source=self.root/'input.iso';self.source.write_bytes(b'test')
     def options(self,action='Extract game files',output=None,**kw):
         return ContainerOptions(sys.executable,action,str(self.source),str(output or self.root/'new'),**kw)
+    def test_iso_name_is_normalized_before_existing_file_check(self):
+        for name,expected in [('new','new.iso'),('new.ISO','new.ISO'),('release.v1','release.v1.iso')]:
+            with self.subTest(name=name):
+                options=self.options('Create ISO',output=self.root/name)
+                self.assertEqual(Path(command(options)[3]).name,expected)
+                self.assertEqual(Path(options.output).name,expected)
+        (self.root/'blocked.iso').write_bytes(b'keep existing')
+        with self.assertRaisesRegex(ValueError,'already exists'):
+            command(self.options('Create ISO',output=self.root/'blocked'))
+        self.assertEqual((self.root/'blocked.iso').read_bytes(),b'keep existing')
+
     def test_existing_output_and_nested_output_are_refused(self):
         with self.assertRaisesRegex(ValueError,'already exists'):command(self.options(output=self.source))
         folder=self.root/'game';folder.mkdir()

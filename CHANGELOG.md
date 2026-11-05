@@ -1,13 +1,10 @@
-# v0.5 Public Beta
+# v0.5.1 Public Beta
 
-- SDK-based campaign/resource addon conversion with dependencies, multipart input, repairs and explicit supplementation.
-- Loader output with automatic addon registration, toggles, isolated preview identities, metadata and hardware-tested restart commands.
-- Hash-checked Loader patching and clean rollback with mandatory permanent-installed-mod-deletion acknowledgement.
-- Native Offline DLC, L4D1 survivor support, startup voice/music registration and working rotary materials.
-- Actual missing chapter thumbnails imported at native size/format; mode menus omit campaigns with no maps for that mode.
-- Optional metadata editor with required descriptive name, optional author/multiline description and Skip/Cancel.
-- Fixed texture-only conversion's uninitialized MPEG report field.
-- Bundled independent x360-convert 0.2.0, system/light/dark themes and installation examples.
-- Portable source/Windows builds with clean settings, frozen paths and hidden startup checks.
+- Fixed frozen Windows HTTPS downloads by including the SSL runtime certificate resource. Startup checks now construct a verified HTTPS context; release validation includes a real cold-cache frozen download and complete private-fixture Loader install/rollback.
 
-Chocolate/Rust remains separate. Failed Float registration, HDR controls, PC-to-DLC page, xdReanims switches and single-ZIP campaigns are excluded from the public UI.
+- Removed official title-update payloads from the distributed Loader patch bundle. The supported package is downloaded from Xbox Unity, verified and applied locally to the user's original files.
+- Patch Me Up!! automatically reuses a verified cached update or downloads it when needed. I have the title update imports an existing original package after verification.
+- Retained exact-file checks, transactional installation, backups and clean rollback.
+- Nonstandard ISO output names trigger an offer to append .iso. Declining opens a compatibility warning with Proceed Anyway or Cancel. Existing .iso/.ISO names need no prompt; output overwrite protection remains enforced.
+- Alternate zip0.zip/zip1.zip game layouts are not supported in this build; the supported layout uses .360.zip names.
+

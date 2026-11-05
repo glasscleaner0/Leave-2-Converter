@@ -18,7 +18,7 @@ HERE = application_home()
 class App:
     def __init__(self, window):
         self.window = window
-        window.title('Leave 2 Converter Vanilla v0.5 Public Beta')
+        window.title('Leave 2 Converter Vanilla v0.5.1 Public Beta')
         window.geometry('850x850')
         from l4d2_converter.gui_theme import ThemeManager,CHOICES
         self.theme_manager=ThemeManager(window,HERE/'appearance.json')
@@ -520,6 +520,13 @@ class App:
 
 
 if __name__ == '__main__':
+    if '--loader-runtime-check' in sys.argv:
+        from l4d2_converter.release_check import check_loader_runtime
+        index=sys.argv.index('--loader-runtime-check')
+        raise SystemExit(0 if check_loader_runtime(HERE,Path(sys.argv[index+1]),Path(sys.argv[index+2])) else 1)
+    if '--title-update-check' in sys.argv:
+        from l4d2_converter.release_check import check_title_update
+        raise SystemExit(0 if check_title_update(HERE,Path(sys.argv[sys.argv.index('--title-update-check')+1])) else 1)
     if '--self-check' in sys.argv:
         from l4d2_converter.release_check import run_check
         test_job=Path(sys.argv[sys.argv.index('--test-job')+1]) if '--test-job' in sys.argv else None

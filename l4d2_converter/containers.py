@@ -25,6 +25,7 @@ class ContainerOptions:
     output: str = ''
     title: str = ''
     title_id: str = ''
+    allow_non_iso_output: bool = False
 
 def command(options):
     exe = Path(options.executable).expanduser().resolve()
@@ -43,6 +44,9 @@ def command(options):
         if not options.output.strip():
             raise ValueError('Choose a new output path.')
         output = Path(options.output).expanduser().resolve()
+        if action == 'iso' and output.suffix.lower() != '.iso' and not options.allow_non_iso_output:
+            output = output.with_name(output.name + '.iso')
+        options.output = str(output)
         if output.exists():
             raise ValueError('Output already exists. Choose a new file or folder.')
         if not output.parent.is_dir():

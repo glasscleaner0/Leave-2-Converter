@@ -123,7 +123,13 @@ class ContainerPage:
             return
         try:
             options=ContainerOptions(executable=str(self.executable),**{k:v.get() for k,v in self.values.items()})
+            if options.action == 'Create ISO':
+                from .iso_output_confirmation import choose_iso_output
+                choice=choose_iso_output(self.window,options.output)
+                if choice is None:return
+                options.output,options.allow_non_iso_output=choice
             command(options)
+            if options.action == 'Create ISO':self.values['output'].set(options.output)
             self.settings_path.write_text(json.dumps({k:v.get() for k,v in self.values.items()},indent=2),encoding='utf-8')
         except Exception as error:
             messagebox.showerror('Check Xbox file settings',str(error),parent=self.window);return

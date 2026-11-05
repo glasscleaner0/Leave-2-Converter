@@ -57,6 +57,9 @@ class LoaderPatcher:
         if not root.is_dir() or not (root/'default.xex').is_file():raise ValueError('Choose the extracted game folder containing default.xex')
         return root
     def prepare(self,game):
+        if self.manifest.get('update_source')=='verified-xboxunity':
+            from .downloaded_title_update import prepare
+            return prepare(self,game)
         root=self.root(game)
         addons=safe(root,'left4dead2/addons')
         if addons.exists() and not addons.is_dir():raise ValueError('Expected an addons folder: left4dead2/addons')
@@ -95,6 +98,9 @@ class LoaderPatcher:
             operations.append({'path':f['path'],'before_sha256':before,'after_sha256':f['target_sha256'],'old':old,'new':new})
         return root,operations
     def inspect(self,game):
+        if self.manifest.get('update_source')=='verified-xboxunity':
+            from .downloaded_title_update import inspect
+            return inspect(self,game)
         root,ops=self.prepare(game)
         return {'status':'ready' if ops else 'already-installed','game':str(root),'changed_files':[o['path'] for o in ops],'backup_bytes':sum(len(o['old'] or b'') for o in ops),'patch_id':self.manifest['patch_id']}
     def _replace(self,root,name,data):
@@ -107,6 +113,16 @@ class LoaderPatcher:
         finally:temp.unlink(missing_ok=True)
     def apply(self,game,progress=lambda _:None):
         if emulator_running():raise ValueError('Close Xenia normally before patching the game')
+        if self.manifest.get('update_source')=='verified-xboxunity' and getattr(self,'_runtime_data',None) is None:
+            plan=self.inspect(game)
+            if plan['status']=='already-installed':
+                safe(self.root(game),'left4dead2/addons').mkdir(parents=True,exist_ok=True)
+                return plan
+            from .downloaded_title_update import staged_update
+            with staged_update(self,game,progress):
+                result=self.apply(game,progress)
+                result['title_update']=self._runtime_meta
+                return result
         root,ops=self.prepare(game)
         addons=safe(root,'left4dead2/addons')
         if not ops:
@@ -118,6 +134,7 @@ class LoaderPatcher:
         fd=os.open(lock,os.O_CREAT|os.O_EXCL|os.O_WRONLY);os.close(fd)
         run=uuid.uuid4().hex;backup=safe(root,STATE+'/backups/'+run);backup.mkdir(parents=True)
         journal={'schema':1,'game':str(root),'patch_id':self.manifest['patch_id'],'status':'preparing','files':[{k:v for k,v in o.items() if k not in ('old','new')} for o in ops]}
+        if self.manifest.get('update_source')=='verified-xboxunity':journal['title_update']=self._runtime_meta
         active=state/'active.json'
         if active.is_file():journal['previous_active']=load(active)
         committed=[];created_addons=False

@@ -27,6 +27,13 @@ class LoaderPatchPage:
         self.entry=ttk.Entry(line,textvariable=self.game);self.entry.pack(side='left',fill='x',expand=True)
         self.browse_button=ttk.Button(line,text='Browse…',command=self.browse);self.browse_button.pack(side='left',padx=(8,0))
         ttk.Label(frame,text='This beta supports the verified .360.zip layout only. It integrates the matching official update and installs Leave 2 Loader. Disable Aurora’s separate L4D2 title update afterward for this copy.',wraplength=780).pack(anchor='w',pady=(12,8))
+        update_row=ttk.Frame(frame);update_row.pack(fill='x',pady=(0,8))
+        ttk.Label(update_row,text='The title update will be downloaded automatically from Xbox Unity if no verified copy is saved.',wraplength=590).pack(side='left',fill='x',expand=True)
+        self.import_link=ttk.Label(update_row,text='I have the title update',cursor='hand2',foreground='#2785d3',font=('Segoe UI',9,'underline'),takefocus=True)
+        self.import_link.pack(side='right',padx=(12,0))
+        self.import_link.bind('<Button-1>',lambda _:self.import_update())
+        self.import_link.bind('<Return>',lambda _:self.import_update())
+        self.import_link.bind('<space>',lambda _:self.import_update())
         ttk.Label(frame,text='Check first, then apply. Exact backups stay inside the game’s .leave2-loader folder. Restore clean game reverses all saved patch layers and permanently removes installed addons, saved choices and extra game ZIPs; acknowledgement is required.',wraplength=780).pack(anchor='w',pady=(0,14))
         row=ttk.Frame(frame);row.pack(fill='x')
         self.check_button=ttk.Button(row,text='Check game',command=lambda:self.start('check'));self.check_button.pack(side='left')
@@ -62,23 +69,38 @@ class LoaderPatchPage:
         if value:self.game.set(value)
     def say(self,text):
         self.status.set(text);self.log.configure(state='normal');self.log.insert('end',text+'\n');self.log.see('end');self.log.configure(state='disabled')
-    def start(self,action):
+    def import_update(self):
+        if self.running:return
+        if not self.can_start():messagebox.showinfo('Operation running','Wait for the current conversion or Xbox file operation to finish.');return
+        value=filedialog.askopenfilename(parent=self.parent,title='Choose your original L4D2 title-update package',filetypes=[('All files','*')])
+        if value:self.start('import',value)
+    def start(self,action,import_path=None):
         if self.running:return
         if not self.can_start():messagebox.showinfo('Operation running','Wait for the current conversion or Xbox file operation to finish.');return
         game=self.game.get().strip()
-        if not game:messagebox.showinfo('Choose a game','Choose the extracted game folder first.');return
+        if not game and action!='import':messagebox.showinfo('Choose a game','Choose the extracted game folder first.');return
         if action=='restore':
             from .restore_confirmation import confirm_clean_restore
             if not confirm_clean_restore(self.parent,game):return
         if action=='apply' and not messagebox.askyesno('Game backup','Have you made a backup of your game files?\n\nChoose Yes to continue, or No to stop and make a backup first. The patcher also keeps backups of the files it changes.'):
             return
         self.running=True;self.bar.start()
-        for w in (self.entry,self.browse_button,self.check_button,self.apply_button,self.restore_button):w.configure(state='disabled')
-        self.say({'check':'Checking compatibility…','apply':'Preparing verified backups…','restore':'Checking backup and installed files…'}[action])
+        self._apply_was_enabled=str(self.apply_button.cget('state'))=='normal'
+        for w in (self.entry,self.browse_button,self.check_button,self.apply_button,self.restore_button,self.import_link):w.configure(state='disabled')
+        self.say({'check':'Checking compatibility…','apply':'Preparing verified backups…','restore':'Checking backup and installed files…','import':'Checking your title-update file…'}[action])
         def worker():
             try:
                 progress=lambda s:self.events.put(('log',s))
-                result=self.backend.inspect(game) if action=='check' else self.backend.apply(game,progress) if action=='apply' else self.backend.restore_clean(game,progress,acknowledge_mod_deletion=True)
+                from .unity_title_update import import_title_update
+                if action=='import':
+                    result=import_title_update(import_path,self.home/'cache/title-updates',progress)
+                elif action=='apply':
+                    # Check local compatibility before network or game mutations.
+                    plan=self.backend.inspect(game)
+                    self.backend.runtime_download=True
+                    result=self.backend.apply(game,progress)
+                else:
+                    result=self.backend.inspect(game) if action=='check' else self.backend.restore_clean(game,progress,acknowledge_mod_deletion=True)
                 self.events.put(('done',(action,result)))
             except Exception as e:self.events.put(('error',str(e)))
         threading.Thread(target=worker,daemon=True).start()
@@ -88,11 +110,14 @@ class LoaderPatchPage:
             except queue.Empty:break
             if kind=='log':self.say(value);continue
             self.running=False;self.bar.stop()
-            for w in (self.entry,self.browse_button,self.check_button,self.restore_button):w.configure(state='normal')
+            for w in (self.entry,self.browse_button,self.check_button,self.restore_button,self.import_link):w.configure(state='normal')
+            if getattr(self,'_apply_was_enabled',False):self.apply_button.configure(state='normal')
             if kind=='error':self.say('Stopped: '+value);messagebox.showerror('Loader Patch',value);continue
             action,result=value
             if result.get('backup'):self.backup=Path(result['backup'])
-            if result['status']=='ready':
+            if result['status']=='title-update-ready':
+                self.say('Verified title update saved at '+result['path']+'. Patch Me Up!! will use this copy without downloading.')
+            elif result['status']=='ready':
                 self.say('Compatible: '+str(len(result['changed_files']))+' files will change; backups will be created.')
                 self.apply_button.configure(state='normal')
                 for name in result['changed_files']:self.say('  '+name)

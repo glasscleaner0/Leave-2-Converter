@@ -17,8 +17,9 @@ class OfflineDlc(unittest.TestCase):
     def test_stock_dropdown_inheritance_is_supported(self):
         class Refs:
             def xbox_read(self,name):
-                if name.endswith('dropdownmission.res'):return b'"Menu" { "ControlName" "L4D360HybridButton" }'
-                return b'#base "dropdownmission.res"\r\n'
+                if name.endswith(('dropdownmission.res','synthetic_test_parent.res')):
+                    return b'"SyntheticTestMenu" { "ControlName" "L4D360HybridButton" }'
+                return b'#base "synthetic_test_parent.res"\n'
         menus=menu_resources(Refs(),{8:{'modes':['coop','versus']}})
         self.assertIn(b'cmd_campaign_l2pcc8',menus['resource/ui/l4d360ui/dropdownmissionversus.res'])
         self.assertIn(b'No Mercy',menus['resource/ui/l4d360ui/dropdownmission.res'])

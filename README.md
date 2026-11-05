@@ -49,7 +49,7 @@ Close the game/Xenia before installation or restoration. Keep an independent gam
 
 Converted successfully means conversion checks passed, not guaranteed console compatibility. Larger maps can exceed memory limits; newer scripts, model/animation, particle and framework features are not automatically backported. Repairs/substitutions may alter appearance or behavior and are reported. An intermittent main-menu breakpoint remains under investigation.
 
-User-confirmed hardware controls include offline No Mercy, Death Toll, Cold Stream, Crash Course, Loader restart and rotary materials in Tumtara/No Mercy Rooftop. A fresh Minty install and clean rollback were user-confirmed. This does not certify every addon or game revision. Native mission definitions determine mode availability; missing PC Survival arenas are not added.
+User-confirmed hardware controls include offline No Mercy, Death Toll, Cold Stream, Crash Course, Loader restart and rotary materials in Tumtara/No Mercy Rooftop. A fresh installation and clean rollback were user-confirmed. This does not certify every addon or game revision. Native mission definitions determine mode availability; missing PC Survival arenas are not added.
 
 ## Bug reports
 
@@ -65,6 +65,6 @@ No official title-update package, extracted update member, updated game module o
 
 Patch Me Up!! automatically downloads the supported update from Xbox Unity when no verified cache exists. The **I have the title update** link opens a file picker to import your original package instead. Imports must pass the same exact size, identity and SHA-256 checks; an invalid import does not replace a valid saved update. A verified cache is reused offline. Compatibility checks, startup and rollback do not download anything. Only the pinned supported game/update revision is accepted.
 
-Use a fresh supported `.360.zip` game layout. Older Loader installations produced by a different executable-patching backend may be refused because their whole-file hashes differ. The downloaded-update pipeline passed private integration and clean-restore checks, and the user-tested Sour installation matched all 27 expected output hashes. These file checks do not certify every console, campaign or addon.
+Use a fresh supported `.360.zip` game layout. Older Loader installations produced by a different executable-patching backend may be refused because their whole-file hashes differ. The downloaded-update pipeline passed private integration and clean-restore checks, and a user-tested installation matched all 27 expected output hashes. These file checks do not certify every console, campaign or addon.
 
 When an ISO output name does not end in `.iso`, the app offers to append it. Declining displays a compatibility warning with Proceed Anyway or Cancel. Existing case-insensitive `.iso` suffixes are preserved.
